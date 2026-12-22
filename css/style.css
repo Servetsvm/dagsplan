@@ -51,7 +51,7 @@ label > input, label > select, label > textarea { margin-top: 4px; color: var(--
 .su .chk input { width: 22px; min-height: 22px; }
 .logo { font-size: 64px; }
 h1 { margin: 6px 0; }
-.langs { display: flex; gap: 6px; justify-content: center; margin: 14px 0 20px; }
+.langs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 14px 0 20px; }
 .langs button { padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); }
 .langs button.on { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 

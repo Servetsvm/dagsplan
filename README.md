@@ -1,7 +1,7 @@
 # Dagsplan
 
 A visual day plan and reminder app for a child (made for a 12-year-old with ADHD), run from the parent's own phone or PC.
-Installable web app (PWA), Norwegian (bokmål) first, with Turkish and English.
+Installable web app (PWA), in Norwegian (bokmål), Turkish, German and English: it opens in the phone's own language (English if it has none of these), until another is chosen on the device.
 
 - **Child screen** (`#child`): a big clock with the part of the day, today's plan as a picture timeline with a red "now" line,
   the running activity with a shrinking time pie and a countdown to the next one, full-screen reminders (sound, the
@@ -105,7 +105,7 @@ Until then: keep the child's screen open on a tablet at home, and on the phone u
 |---|---|
 | `index.html` | the page |
 | `js/config.js` | the Firebase settings (empty = local mode) |
-| `js/lang.js` | the texts in Norwegian and Turkish (`node tools/strings.js` lists missing ones) |
+| `js/lang.js` | the texts in Norwegian, Turkish and German (`node tools/strings.js` lists missing ones) |
 | `js/core.js` | dates, repeat rules, stars, pictures, sound |
 | `js/store.js` | the family's data and the live sync (Firebase REST + EventSource, or this browser) |
 | `js/child.js` | the child's screen and reminders |

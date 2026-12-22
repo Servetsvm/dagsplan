@@ -1,11 +1,25 @@
 /* Dagsplan — shared helpers: language, dates, which activities fall on a day, stars, pictures and sound. */
 'use strict';
-const LANGS = { nb: 'Norsk', tr: 'Türkçe', en: 'English' };
-let LANG = (() => { try { return localStorage.getItem('dp-lang'); } catch (e) { return null; } })() || 'nb';
-// the screens are written in English; T() gives the Norwegian or Turkish text ({0} = a value)
+const LANGS = { nb: 'Norsk', tr: 'Türkçe', de: 'Deutsch', en: 'English' };
+/* the language: the one chosen on this device, else the phone's own (the first of its languages Dagsplan has), else English.
+   dp-lang is the key of older versions, which also saved the Norwegian default unasked: only another language there was a choice. */
+let LANG = (() => {
+  try {
+    const p = localStorage.getItem('dp-lang-pick'), old = localStorage.getItem('dp-lang');
+    if (LANGS[p]) return p;
+    if (LANGS[old] && old !== 'nb') return old;
+  } catch (e) {}
+  for (const l of navigator.languages || [navigator.language]) {
+    const b = String(l || '').toLowerCase().split(/[-_]/)[0], c = b === 'no' || b === 'nn' ? 'nb' : b;
+    if (LANGS[c]) return c;
+  }
+  return 'en';
+})();
+// the screens are written in English; T() gives the Norwegian, Turkish or German text ({0} = a value)
 function T(s, ...a) { let r = LANG === 'en' ? s : ((I18N[LANG] || {})[s] || s); a.forEach((v, i) => { r = r.split('{' + i + '}').join(v); }); return r; }
-function setLang(l) { LANG = LANGS[l] ? l : 'nb'; try { localStorage.setItem('dp-lang', LANG); } catch (e) {} document.documentElement.lang = LANG; }
-const LOCALE = () => ({ nb: 'nb-NO', tr: 'tr-TR', en: 'en-GB' })[LANG];
+// save = false: show the language without making it this device's choice
+function setLang(l, save = true) { LANG = LANGS[l] ? l : 'nb'; if (save) try { localStorage.setItem('dp-lang-pick', LANG); } catch (e) {} document.documentElement.lang = LANG; }
+const LOCALE = () => ({ nb: 'nb-NO', tr: 'tr-TR', de: 'de-DE', en: 'en-GB' })[LANG];
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const $ = (s, el = document) => el.querySelector(s);
