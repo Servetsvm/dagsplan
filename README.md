@@ -53,7 +53,7 @@ Opening the child's screen locks the parent screen again, so going back to it ne
 ## Putting it online (installable on phone, tablet and PC)
 
 Like Bridge: a GitHub repository with GitHub Pages (Settings → Pages → Deploy from branch `main`), or drag the folder onto
-https://app.netlify.com/drop. Open the address on each device and choose *Add to Home screen* / *Install app*.
+https://app.netlify.com/drop. On a phone or tablet the first screen offers to install the app (one tap on Android; on an iPhone it shows the steps, for Safari). On other devices open the address and choose *Add to Home screen* / *Install app*.
 After changing files, raise `VERSION` in `sw.js` so installed devices pick up the new version.
 
 ## Several children

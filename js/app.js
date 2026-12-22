@@ -37,13 +37,43 @@ const App = (() => {
     return { acts, lists };
   }
 
+  /* ---- installing: on a phone or tablet the first screen offers the app, before the password or a new plan. Android's
+     browsers give an install question to open; an iPhone has none, so the steps are shown. Pages opened inside another app
+     (Instagram, Facebook …) cannot install: they are sent to Chrome or Safari. ---- */
+  const UA = navigator.userAgent;
+  const iOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), android = /Android/.test(UA);
+  const inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/.test(UA) || (iOS && !/Safari\//.test(UA));
+  const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isNew = () => route().r === 'new' || new URLSearchParams(location.search).get('ny') === '1';
+  let ask = null, done = false;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); ask = e; if (setup.step === 'install') setup('install'); });
+  addEventListener('appinstalled', () => { ask = null; done = true; if (setup.step === 'install') setup('install'); });
+  const offerInstall = () => (iOS || android) && !installed() && !sessionStorage.getItem('dp-noinst');
+  const pageUrl = () => location.origin + location.pathname + (isNew() ? '#new' : '');
+  function installHtml() {
+    const copy = `<button class="btn ghost" data-su="copyurl">📋 ${T('Copy the address')}</button>`;
+    const steps = a => `<ol class="inst">${a.map(x => `<li>${x}</li>`).join('')}</ol>`;
+    let h = `<h2>📲 ${T('Install the app')}</h2>`;
+    if (done) return h + `<p class="ok-box">✓ ${T('Installed! Open Dagsplan from its icon on your Home screen.')}</p>`;
+    if (iOS && inApp) h += `<p class="warn">${T('The app cannot be installed from here. Copy the address and open it in Safari.')}</p>` + copy;
+    else if (iOS) h += (/CriOS|FxiOS|EdgiOS/.test(UA) ? '' : `<p class="muted">${T('On an iPhone it takes three taps:')}</p>`)
+      + steps([`${T('Tap the Share button')} <svg class="ios-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg> ${T('(in Safari it may be under ⋯)')}`, `${T('Choose “Add to Home Screen”')} ＋`, T('Tap “Add”, then open Dagsplan from its icon')])
+      + `<p class="muted small">${T('No “Add to Home Screen”? Copy the address and open it in Safari.')}</p>` + copy;
+    else if (inApp) h += `<p class="warn">${T('The app cannot be installed from here. Open the page in Chrome.')}</p><a class="btn big" href="intent://${location.host}${location.pathname}${isNew() ? '?ny=1' : ''}#Intent;scheme=https;package=com.android.chrome;end">${T('Open in Chrome')}</a>` + copy;
+    else if (ask) h += `<button class="btn big" data-su="install">⬇️ ${T('Install the app')}</button>`;
+    else h += steps([T('Tap ⋮ at the top of the browser'), T('Choose “Add to Home screen” or “Install app”'), T('Open Dagsplan from its icon')])
+      + `<p class="muted small">${T('Not in the menu? Copy the address and open it in Chrome.')}</p>` + copy;
+    return h + `<button class="link" data-su="noinst">${T('Continue without installing')}</button>`;
+  }
+
   function langRow() { return `<div class="langs">${Object.entries(LANGS).map(([k, v]) => `<button data-lang="${k}" class="${k === LANG ? 'on' : ''}">${v}</button>`).join('')}</div>`; }
   function setup(step = 'start', err = '') {
     document.body.dataset.role = 'setup';
     const app = $('#app'); app.className = 'setup';
     let h = `<div class="su"><div class="logo">🗓️</div><h1>Dagsplan</h1><p class="muted">${T('A visual day plan with reminders, for the child’s screen and the parent’s phone.')}</p>${langRow()}`;
     // only the family password opens Dagsplan on a new device; a new plan is made at the address #new
-    if (step === 'start') h += `<label>🔑 ${T('Family password')}<input id="su-pw" type="password" autocomplete="current-password" autocapitalize="off"></label>`
+    if (step === 'install') h += installHtml();
+    else if (step === 'start') h += `<label>🔑 ${T('Family password')}<input id="su-pw" type="password" autocomplete="current-password" autocapitalize="off"></label>`
       + `<button class="btn big" data-su="pw">${T('Open')}</button><p class="muted small">${T('Ask a parent for the family password.')}</p>`;
     else if (step === 'device') h += `<p>${T('Who uses this device?')}</p><button class="btn big" data-su="asChild">👧 ${T('The child')}</button><button class="btn big ghost" data-su="asParent">👨‍👩‍👧 ${T('A parent')}</button>`;
     else if (step === 'kid') h += `<p>${T('Which child uses this device?')}</p>` + (setup.kids || []).map(k => `<button class="btn big" data-su="kid" data-kid="${esc(k.id)}">👧 ${esc(k.name || T('the child'))}</button>`).join('');
@@ -56,7 +86,7 @@ const App = (() => {
       + `<label>${T('Child PIN (optional, 4 digits; opens the child’s screen)')}<input id="su-cpin" inputmode="numeric" maxlength="8" autocomplete="off"></label>`
       + `<label>${T('This phone belongs to')}<select id="su-me"><option value="mom">👩 ${T('Mother')}</option><option value="dad">👨 ${T('Father')}</option></select></label>`
       + `<label class="chk"><input type="checkbox" id="su-ex" checked> ${T('Start with examples (morning, school, swimming)')}</label>`
-      + `<button class="btn big" data-su="create">${T('Make the plan')}</button>`;
+      + `<button class="btn big" data-su="create">${T('Make the plan')}</button><button class="link" data-su="tostart">${T('I already have a family password')}</button>`;
     if (err) h += `<p class="warn">${esc(err)}</p>`;
     if (!Store.cloud) h += `<p class="muted small">${T('Local mode: the plan is kept in this browser only. Add the Firebase settings to sync between devices (see README).')}</p>`;
     app.innerHTML = h + '</div>';
@@ -66,6 +96,10 @@ const App = (() => {
   const go = h => { if (location.hash === h) show(); else location.hash = h; };
   async function onSetup(b) {
     const s = b.dataset.su;
+    if (s === 'install') { const e = ask; ask = null; if (e) { e.prompt(); try { await e.userChoice; } catch (x) {} } setup('install'); return; }
+    if (s === 'noinst') { sessionStorage.setItem('dp-noinst', '1'); show(); return; }
+    if (s === 'tostart') { setup('start'); return; }
+    if (s === 'copyurl') { try { await navigator.clipboard.writeText(pageUrl()); toast(T('Copied')); } catch (x) { prompt(T('Copy the address'), pageUrl()); } return; }
     if (s === 'pw') {
       const pw = $('#su-pw').value; if (!pw.trim()) return;
       b.disabled = true;
@@ -171,7 +205,7 @@ const App = (() => {
     if (k && k !== get('dp-code')) { put('dp-code', k); location.replace('#' + (r || 'child')); location.reload(); return; }
     const code = get('dp-code');
     if (cur) { cur.stop(); cur = null; }
-    if (!code) { setup(r === 'new' ? 'new' : 'start'); return; }
+    if (!code) { setup(offerInstall() ? 'install' : isNew() ? 'new' : 'start'); return; }
     if (Store.code !== code) Store.open(code);
     if (r === 'parent') {
       if (!parentOk(code)) {
