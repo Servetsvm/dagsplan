@@ -214,6 +214,8 @@ const App = (() => {
     leave() { const c = get('dp-code'); put('dp-code', null); put('dp-role', null); put('dp-parent-' + c, null); put('dp-who-' + c, null); location.hash = ''; location.reload(); },
     start() {
       setLang(LANG, false);
+      // the app moved to another database: a device that belonged to a family in the old one starts afresh (its saved copy of the plan stays)
+      if (Store.cloud && get('dp-db') !== FIREBASE.databaseURL) { for (const k of ['dp-code', 'dp-role', 'dp-home', 'dp-kid', 'dp-auth-rt']) put(k, null); put('dp-db', FIREBASE.databaseURL); }
       addEventListener('hashchange', show);
       show();
       if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -3,8 +3,8 @@
    kept in this browser only, and the parent and child screens sync only between tabs of the same browser. */
 'use strict';
 const FIREBASE = {
-  apiKey: 'AIzaSyCy5gxpbF9BPmfKWKJSaNW71SG8YAEvZvI',
-  databaseURL: 'https://dagsplan-85435-default-rtdb.europe-west1.firebasedatabase.app',
+  apiKey: 'AIzaSyBMQqeWaPn69RbBTrzyvFfxct0LH1trTnY',
+  databaseURL: 'https://dagsplan-2-default-rtdb.europe-west1.firebasedatabase.app',
 };
 /* The relay server for calls between different networks (a phone on mobile data and a PC on Wi-Fi, two homes).
    Either `url`: the relay service's address that gives fresh servers (e.g. Metered: https://<app>.metered.live/api/v1/
